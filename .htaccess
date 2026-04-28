@@ -1,0 +1,37 @@
+# ============================================================
+# M4 Rifle Configurator - Apache Server Configuration
+# ============================================================
+
+# Enable MIME types for ES Modules (.mjs)
+AddType text/javascript .mjs
+AddType text/javascript .js
+
+# Allow serving of static files from this directory
+Options -Indexes +FollowSymLinks
+
+# CORS headers - required for ES modules to load correctly
+<IfModule mod_headers.c>
+    <FilesMatch "\.(mjs|js)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Allow-Methods "GET, OPTIONS"
+        Header set Access-Control-Allow-Headers "Content-Type"
+        Header set Content-Type "text/javascript; charset=UTF-8"
+    </FilesMatch>
+</IfModule>
+
+# Prevent 404 for missing files - serve correct errors
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Do not rewrite requests for actual files and directories
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+</IfModule>
+
+# Cache control for JS/MJS files
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/javascript "access plus 1 hour"
+    ExpiresByType application/javascript "access plus 1 hour"
+</IfModule>
